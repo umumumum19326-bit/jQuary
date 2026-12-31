@@ -40,28 +40,29 @@
     <script src="https://code.jquery.com/jquery-3.8.0.min.js"
         integrity="sha256-Qsm+tn0R947bY3ltDZv7B00PwaILR61y/Lf7Dz3Gpv4=" crossorigin="anonymous"></script>
     <script>
-        let noteArray = JSON.parse(localStorage.getItem("noteArray"))
-        
-        console.log( noteArray)
+        let noteArray = JSON.parse(localStorage.getItem("noteArray")) || []
+
+        console.log(noteArray)
         refreahRender()
 
         $("#addNote").click(function () {
 
-                    let noteValue = $("#note-area").val();
+            let noteValue = $("#note-area").val();
 
             if (noteValue === "") {
                 $("#emoty-msg").text("Please Enter a Value...")
                 $("#emoty-msg").css("color", "red")
                 return
             }
-            noteArray.push(noteValue)
+            let single_note = {
+                id: noteArray.length + 1,
+                value: noteValue
+            }
+            noteArray.push(single_note)
             saveLocalArray()
 
 
-            createNOtes(noteValue)
-
-
-
+            createNOtes(single_note)
 
         })
         function saveLocalArray() {
@@ -70,35 +71,44 @@
 
 
         }
+
+        function createNOtes(single_note) {
+            let card = `   <div class="col-md-4 single-note">
+                        <div class="card shadow-sm p-3 d-flex flex-column">
+                            <p id="text-note">${single_note.value}</p>
+                            <button class="btn btn-sm btn-outline-danger w-50 delBtn " id="delBTN">Delete</button>
+                        </div>
+                    </div>`
+
+            $("#notesContainer").append(card)
+            $("#delBTN").click(function () {
+                $("single-note").fadeOut(1000)
+
+                noteArray = noteArray.filter((note) => {
+                    return note.id !== single_note.id
+                })
+                saveLocalArray()
+                refreahRender()
+
+            })
+
+
+
+            $("#note-area").val("");
+            $("#emoty-msg").text("")
+        }
         function refreahRender() {
+            $("#notesContainer").empty();
             noteArray.forEach((note) => {
                 createNOtes(note)
 
             })
 
         }
-        function createNOtes(noteValue) {
-            let card = `   <div class="col-md-4 single-note">
-                        <div class="card shadow-sm p-3 d-flex flex-column">
-                            <p id="text-note">${noteValue}</p>
-                            <button class="btn btn-sm btn-outline-danger w-50 delBtn">Delete</button>
-                        </div>
-                    </div>`
-
-            $("#notesContainer").append(card)
-
-            $("#note-area").val("");
-            $("#emoty-msg").text("")
-
-        }
         $("#notesContainer").on("click", ".delBtn", function () {
-            $(this).closest(".single-note").fadeOut(1000, function () {
-                $(this).remove()
+            $(this).closest(".single-note").remove();
+        });
 
-                
-
-            })
-        })
 
 
     </script>
