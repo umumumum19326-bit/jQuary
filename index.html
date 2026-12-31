@@ -40,35 +40,65 @@
     <script src="https://code.jquery.com/jquery-3.8.0.min.js"
         integrity="sha256-Qsm+tn0R947bY3ltDZv7B00PwaILR61y/Lf7Dz3Gpv4=" crossorigin="anonymous"></script>
     <script>
-        let noteValue = $("#note-area")
+        let noteArray = JSON.parse(localStorage.getItem("noteArray"))
+        
+        console.log( noteArray)
+        refreahRender()
 
         $("#addNote").click(function () {
-            if (noteValue.val() === "") {
+
+                    let noteValue = $("#note-area").val();
+
+            if (noteValue === "") {
                 $("#emoty-msg").text("Please Enter a Value...")
                 $("#emoty-msg").css("color", "red")
                 return
             }
+            noteArray.push(noteValue)
+            saveLocalArray()
+
+
+            createNOtes(noteValue)
+
+
+
+
+        })
+        function saveLocalArray() {
+            let stringArray = JSON.stringify(noteArray)
+            localStorage.setItem("noteArray", stringArray)
+
+
+        }
+        function refreahRender() {
+            noteArray.forEach((note) => {
+                createNOtes(note)
+
+            })
+
+        }
+        function createNOtes(noteValue) {
             let card = `   <div class="col-md-4 single-note">
                         <div class="card shadow-sm p-3 d-flex flex-column">
-                            <p id="text-note">${noteValue.val()}</p>
+                            <p id="text-note">${noteValue}</p>
                             <button class="btn btn-sm btn-outline-danger w-50 delBtn">Delete</button>
                         </div>
                     </div>`
 
             $("#notesContainer").append(card)
 
-            noteValue.val("")
+            $("#note-area").val("");
             $("#emoty-msg").text("")
 
-
-
-        })
-           $("#notesContainer").on("click",".delBtn",function(){
-            $(this).closest(".single-note").fadeOut(1000,function () {
+        }
+        $("#notesContainer").on("click", ".delBtn", function () {
+            $(this).closest(".single-note").fadeOut(1000, function () {
                 $(this).remove()
+
                 
+
             })
-           })
+        })
 
 
     </script>
