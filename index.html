@@ -24,7 +24,7 @@
                         <textarea rows="6" class="form-control mb-3" placeholder="Write Note...."
                             id="note-area"></textarea>
                         <button class="btn btn-primary" id="addNote">Add Note</button>
-                        <button class="btn btn-outline-danger">Clear All</button>
+                        <button class="btn btn-outline-danger" id="clear">Clear All</button>
 
                     </div>
 
@@ -41,20 +41,21 @@
         integrity="sha256-Qsm+tn0R947bY3ltDZv7B00PwaILR61y/Lf7Dz3Gpv4=" crossorigin="anonymous"></script>
     <script>
         let noteArray = JSON.parse(localStorage.getItem("noteArray")) || []
+        let deletee = document.getElementById("delBTN")
 
         console.log(noteArray)
         refreahRender()
+        let single_note;
 
         $("#addNote").click(function () {
 
             let noteValue = $("#note-area").val();
-
             if (noteValue === "") {
                 $("#emoty-msg").text("Please Enter a Value...")
                 $("#emoty-msg").css("color", "red")
                 return
             }
-            let single_note = {
+            single_note = {
                 id: noteArray.length + 1,
                 value: noteValue
             }
@@ -64,43 +65,39 @@
 
             createNOtes(single_note)
             // delete function
-            $(".delBtn").click(function () {
-                // $("single-note").fadeOut(1000)
-
-                noteArray = noteArray.filter((note) => {
-                    return note.id != single_note.id
-                    console.log(note.id)
-                })
-                saveLocalArray()
-                refreahRender()
-
-            })
 
         })
+
         function saveLocalArray() {
             let stringArray = JSON.stringify(noteArray)
             localStorage.setItem("noteArray", stringArray)
-
-
         }
 
         function createNOtes(single_note) {
             let card = `   <div class="col-md-4 single-note">
                         <div class="card shadow-sm p-3 d-flex flex-column">
                             <p id="text-note">${single_note.value}</p>
-                            <button class="btn btn-sm btn-outline-danger w-50 delBtn " id="delBTN">Delete</button>
+                            <button class="btn btn-sm btn-outline-danger w-50 delBtn " data-id="${single_note.id}">Delete</button>
                         </div>
                     </div>`
 
             $("#notesContainer").append(card)
 
-
-
-
-
             $("#note-area").val("");
             $("#emoty-msg").text("")
         }
+
+        function delNote(id) {
+            noteArray = noteArray.filter((item) => {
+                return id != item.id
+
+            })
+
+            saveLocalArray()
+            refreahRender()
+
+        }
+
         function refreahRender() {
             $("#notesContainer").empty();
 
@@ -112,10 +109,26 @@
         }
 
 
-        // $("#notesContainer").on("click", ".delBtn", function () {
-        //     $(this).closest(".single-note").remove();
-        // });
+        $("#notesContainer").on("click", ".delBtn", function () {
 
+            $(this).closest(".single-note").fadeOut(1000,function(){
+                $(this).remove()
+            })
+
+
+
+            let noteId = $(this).data("id");
+
+            delNote(noteId)
+
+        });
+        $("#clear").click(function () {
+            noteArray = localStorage.removeItem("noteArray")
+            refreahRender()
+
+
+
+        })
 
 
     </script>
