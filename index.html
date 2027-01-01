@@ -63,6 +63,18 @@
 
 
             createNOtes(single_note)
+            // delete function
+            $(".delBtn").click(function () {
+                // $("single-note").fadeOut(1000)
+
+                noteArray = noteArray.filter((note) => {
+                    return note.id != single_note.id
+                    console.log(note.id)
+                })
+                saveLocalArray()
+                refreahRender()
+
+            })
 
         })
         function saveLocalArray() {
@@ -81,16 +93,8 @@
                     </div>`
 
             $("#notesContainer").append(card)
-            $("#delBTN").click(function () {
-                $("single-note").fadeOut(1000)
 
-                noteArray = noteArray.filter((note) => {
-                    return note.id !== single_note.id
-                })
-                saveLocalArray()
-                refreahRender()
 
-            })
 
 
 
@@ -99,15 +103,18 @@
         }
         function refreahRender() {
             $("#notesContainer").empty();
+
             noteArray.forEach((note) => {
                 createNOtes(note)
 
             })
 
         }
-        $("#notesContainer").on("click", ".delBtn", function () {
-            $(this).closest(".single-note").remove();
-        });
+
+
+        // $("#notesContainer").on("click", ".delBtn", function () {
+        //     $(this).closest(".single-note").remove();
+        // });
 
 
 
